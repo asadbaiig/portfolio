@@ -1,6 +1,12 @@
 // A single GPU draw renders every glyph and photo tile. No per-frame canvas text,
 // texture uploads, particle sorting, or per-particle JavaScript calculations.
-export function createAsciiRenderer(canvas) {
+const palettes = { // glyph colours at the two ends of the sphere, as GLSL values
+  night: ['vec3(.72,.58,1.)', 'vec3(.45,.85,.98)'],
+  pines: ['vec3(.82,.91,.99)', 'vec3(.52,.80,.66)'],
+};
+
+export function createAsciiRenderer(canvas, palette = 'night') {
+  const [hueA, hueB] = palettes[palette];
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: true, powerPreference: 'low-power' });
   if (!gl) return null;
   const vertex = `#version 300 es
@@ -68,7 +74,7 @@ export function createAsciiRenderer(canvas) {
         float core=(1.-smoothstep(.07,.07+fwidth(r),r))*(1.-solid);
         float a=max(stroke,core*.9);
         if(a<.05) discard;
-        vec3 hue=mix(vec3(.72,.58,1.),vec3(.45,.85,.98),tint);
+        vec3 hue=mix(${hueA},${hueB},tint);
         hue=mix(hue*.6,hue*1.2,light);
         vec3 ink=mix(hue,mix(hue*.7,vec3(1.),hl*.8),solid);
         float fade=mix(.2+.8*light*(1.-rim*.4),.15+.85*hl,solid);
@@ -86,7 +92,7 @@ export function createAsciiRenderer(canvas) {
         float glyph=clamp(floor(density*7.+sin(phase*2.2+photoUV.x*18.+photoUV.y*13.)*.7),0.,7.);
         float alpha=texture(glyphAtlas,vec2((glyph+uv.x)/8.,uv.y)).a;
         if(alpha<.1) discard;
-        vec3 hue=mix(vec3(.72,.58,1.),vec3(.45,.85,.98),tint);
+        vec3 hue=mix(${hueA},${hueB},tint);
         hue=mix(hue*.55,hue*1.15+.05,light);
         vec3 ink=mix(hue,texture(portrait,photoUV).rgb,morph);
         color=vec4(ink,alpha*mix(.3+.7*light,1.,morph));

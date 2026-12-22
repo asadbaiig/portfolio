@@ -1,33 +1,26 @@
 import { useEffect, useRef } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+// Reading-progress bar. Slides a full-width bar with a transform, fed by
+// ScrollTrigger's per-frame scroll reading, so scrolling never forces a layout.
 export default function ScrollProgress() {
   const barRef = useRef(null);
 
   useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min(window.scrollY / docHeight, 1) : 0;
-      if (barRef.current) {
-        barRef.current.style.width = `${progress * 100}%`;
-        barRef.current.style.opacity = progress > 0.002 ? '1' : '0';
-      }
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+    const bar = barRef.current;
+    const trigger = ScrollTrigger.create({
+      start: 0, end: 'max',
+      onUpdate: ({ progress }) => {
+        bar.style.transform = `translateX(${(progress - 1) * 100}%)`;
+        bar.style.opacity = progress > 0.002 ? '1' : '0';
+      },
+    });
+    return () => trigger.kill();
   }, []);
 
   return (
     <div className="scroll-progress" aria-hidden="true">
-      <div ref={barRef} className="scroll-progress-bar" />
+      <div ref={barRef} className="scroll-progress-bar" style={{ transform: 'translateX(-100%)', opacity: 0 }} />
     </div>
   );
 }

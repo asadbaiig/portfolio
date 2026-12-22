@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { baseUrl } from './portfolio-data.js';
 import { createAsciiRenderer } from './asciiRenderer.js';
 
-export default function AsciiScroll({ animated, wireframe = false }) {
+export default function AsciiScroll({ animated, wireframe = false, photoSrc = `${baseUrl}asad-mountains.jpeg`, palette, assembly }) {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const photoRef = useRef(null);
@@ -20,7 +20,7 @@ export default function AsciiScroll({ animated, wireframe = false }) {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
     const photo = photoRef.current;
-    const renderer = createAsciiRenderer(canvas);
+    const renderer = createAsciiRenderer(canvas, palette);
     if (!renderer) { section.dataset.fallback = 'true'; return; }
     delete section.dataset.fallback;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,7 +32,7 @@ export default function AsciiScroll({ animated, wireframe = false }) {
       const moving = animated && !preference.matches;
       const delta = lastTime ? Math.min((time-lastTime)/1000, .05) : 1/60;
       lastTime = time;
-      const target = !moving || hovered || focused || tapped ? 1 : 0;
+      const target = !moving || hovered || focused || tapped ? 1 : assembly?.current ?? 0;
       const easing = 1 - Math.exp(-delta * 6);
       progress = !moving ? 1 : progress + (target - progress) * easing;
       if (Math.abs(target - progress) < .001) progress = target;
@@ -92,12 +92,12 @@ export default function AsciiScroll({ animated, wireframe = false }) {
       document.removeEventListener('visibilitychange',visibility);
       delete section.dataset.fallback;
     };
-  }, [animated]);
+  }, [animated, palette, assembly]);
 
   return <div id="ascii-portrait" className="ascii-art" ref={sectionRef} tabIndex={0} role="img" aria-label={wireframe ? 'Wireframe view of the portrait particles. Hover, focus, or tap to see the tiles assemble.' : "Asad Baig's interactive portrait. Hover, focus, or tap to assemble the photo from ASCII particles."}>
     <span className="ascii-bracket ascii-bracket-top" aria-hidden="true">+</span>
     <canvas ref={canvasRef} aria-hidden="true"/>
-    <img className="ascii-fallback" ref={photoRef} src={`${baseUrl}asad-mountains.jpeg`} alt="" fetchPriority="high"/>
+    <img className="ascii-fallback" ref={photoRef} src={photoSrc} alt="" fetchPriority="high"/>
     <span className="ascii-bracket ascii-bracket-bottom" aria-hidden="true">+</span>
     <span className="ascii-caption" aria-hidden="true">[ <span className="ascii-hover-hint">HOVER TO REVEAL</span><span className="ascii-touch-hint">TAP TO REVEAL</span> ]</span>
   </div>;

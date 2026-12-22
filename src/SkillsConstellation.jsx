@@ -38,6 +38,15 @@ export default function SkillsConstellation({ onProjectSelect }) {
     return () => cancelAnimationFrame(frame);
   }, [selected, activeTab, detailsOpen]);
 
+  // The orbit, laser and twinkle loops run forever; pause them while off-screen.
+  useEffect(() => {
+    const root = document.getElementById('skills');
+    if (!root) return;
+    const observer = new IntersectionObserver(([entry]) => root.classList.toggle('is-offscreen', !entry.isIntersecting));
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
   // Filter visible nodes based on active tab
   const visibleNodes = useMemo(() => {
     if (activeTab === 'all') return nodes;

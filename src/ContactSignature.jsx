@@ -12,7 +12,9 @@ const strokes = [
   'M549 110 C538 97 519 109 518 125 C515 147 540 137 550 110 C542 141 535 177 516 181 C496 184 505 167 530 156 Q558 143 579 120',
 ];
 
-export default function ContactSignature({ animated }) {
+// `trigger` names an ancestor to watch instead of the signature itself, for when the
+// signature sits in a fixed footer that is "in view" long before it is uncovered.
+export default function ContactSignature({ animated, trigger, threshold = 0.45 }) {
   const rootRef = useRef(null);
   const playedRef = useRef(false);
   const highlightRef = useRef(() => {});
@@ -58,12 +60,12 @@ export default function ContactSignature({ animated }) {
         trace(signal, 0, 500);
         paths.forEach((path, index) => trace(path, 380 + index * 190, 440));
         trace(flourish, 2150, 550).onfinish = () => { drawing = false; };
-      }, { threshold: 0.45 });
-      observer.observe(root);
+      }, { threshold });
+      observer.observe((trigger && root.closest(trigger)) || root);
     };
     setup(); preference.addEventListener('change', setup);
     return () => { cancel(); highlightRef.current = () => {}; preference.removeEventListener('change', setup); };
-  }, [animated]);
+  }, [animated, trigger, threshold]);
 
   return <div className="contact-signature" ref={rootRef} tabIndex={0} role="img" aria-label="Asad Baig, drawn in lavender handwriting" onPointerEnter={event => { if (event.pointerType !== 'touch') highlightRef.current(); }} onFocus={() => highlightRef.current()}>
     <svg viewBox="0 0 680 205" fill="none" aria-hidden="true">

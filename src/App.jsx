@@ -7,7 +7,13 @@ import ScrollProgress from './ScrollProgress.jsx';
 import MagneticButton from './MagneticButton.jsx';
 import GlowCard from './GlowCard.jsx';
 import usePageMotion from './usePageMotion.js';
+import RollText from './RollText.jsx';
+import HeroName from './HeroName.jsx';
+import LocalTime from './LocalTime.jsx';
+import VelocityMarquee from './VelocityMarquee.jsx';
+import FooterReveal from './FooterReveal.jsx';
 import { baseUrl, resumeUrl, certificates, projects } from './portfolio-data.js';
+import SplitText from './components/SplitText.jsx';
 
 // Below-the-fold sections load as separate chunks so the hero renders first.
 const ContactSignature = lazy(() => import('./ContactSignature.jsx'));
@@ -40,6 +46,7 @@ function ProjectCard({ project, index, tilt = true }) {
       className={`project-card project-${index % 3} ${project.featured ? 'project-featured' : ''}`}
       {...linkProps}
     >
+      <span className="card-dim" aria-hidden="true" />
       {project.comparison ? (
         <Suspense fallback={<div className="project-art" aria-hidden="true" />}>
           <LutComparison image={project.comparison} />
@@ -168,6 +175,7 @@ export default function App() {
       {intro && <StartupIntro onComplete={setIntro} />}
       <CustomCursor />
       <ScrollProgress />
+      <div className="grain" aria-hidden="true" />
       <div inert={intro} className={motion ? 'portfolio-page' : 'portfolio-page motion-paused'}>
         <a className="skip-link" href="#main">Skip to content</a>
         <header className="nav-shell">
@@ -182,82 +190,76 @@ export default function App() {
               {menu ? 'Close' : 'Menu'}
             </button>
             <div id="nav-links" className={`nav-links ${menu ? 'is-open' : ''}`}>
-              <a href="#projects" onClick={() => setMenu(false)}>Work</a>
-              <a href="#about" onClick={() => setMenu(false)}>About</a>
-              <a href="#experience" onClick={() => setMenu(false)}>Experience</a>
-              <a href="#certifications" onClick={() => setMenu(false)}>Certifications</a>
+              <a href="#projects" onClick={() => setMenu(false)}><RollText>Work</RollText></a>
+              <a href="#about" onClick={() => setMenu(false)}><RollText>About</RollText></a>
+              <a href="#experience" onClick={() => setMenu(false)}><RollText>Experience</RollText></a>
+              <a href="#certifications" onClick={() => setMenu(false)}><RollText>Certifications</RollText></a>
               <MagneticButton className="nav-contact" href="#contact" onClick={() => setMenu(false)}>
-                Let's talk <span>→</span>
+                <RollText>Let's talk</RollText> <span>→</span>
               </MagneticButton>
             </div>
           </nav>
         </header>
 
         <main id="main" className="wrap">
-          <nav className="social-banners" aria-label="Social and email links">
-            <MagneticButton className="social-banner-item" href="https://www.linkedin.com/in/asad-baig1744/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="3" fill="#0A66C2"/><path fill="white" d="M5 9h3v10H5zm1.5-5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zM10 9h3v1.4c.6-1 1.6-1.7 3.1-1.7 3.1 0 3.9 2 3.9 4.7V19h-3v-5c0-1.4 0-2.7-1.8-2.7S13 12.7 13 14v5h-3z"/></svg>
-            </MagneticButton>
-            <MagneticButton className="social-banner-item" href="https://github.com/asadbaiig" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.52 11.52 0 0 1 12 6.098c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.119 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.597 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-            </MagneticButton>
-            <MagneticButton className="social-banner-item" href="mailto:asadbaig215@gmail.com" aria-label="Gmail" title="Gmail">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M2 20h4V10L0 5.5V18a2 2 0 0 0 2 2"/><path fill="#34A853" d="M18 20h4a2 2 0 0 0 2-2V5.5L18 10"/><path fill="#EA4335" d="M6 10v-5l6 4.5L18 5v5l-6 4.5"/><path fill="#FBBC04" d="M18 5v5l6-4.5V4a2 2 0 0 0-3.2-1.6"/><path fill="#C5221F" d="M0 4v1.5L6 10V5L3.2 2.4A2 2 0 0 0 0 4"/></svg>
-            </MagneticButton>
-          </nav>
-
-          <section className={`hero ${intro ? 'is-waiting' : ''}`} id="home">
-            <div className="hero-content">
-              <p className="hero-hello">
-                <span className="pulse-indicator" />
-                <span>Hi, I'm <strong>Asad</strong></span>
-                <span className="hero-hello-sep" aria-hidden="true" />
-                <RoleTicker />
-              </p>
-              <h1 className="hero-heading">
-                <span className="hero-line"><span>Engineering ideas.</span></span>
-                <span className="hero-line"><em>Creating impact.</em></span>
-              </h1>
-              <p className="hero-description">I build full-stack products and AI systems that make complex problems feel simple.</p>
-              <div className="hero-actions">
-                <MagneticButton className="button primary" href="#projects">
-                  Explore my work <span>↓</span>
-                </MagneticButton>
-                <MagneticButton className="button secondary" href={resumeUrl} target="_blank" rel="noreferrer">
-                  View résumé <span>↗</span>
-                </MagneticButton>
-              </div>
-              <div className="hero-focus" aria-label="Areas of focus">
-                <span className="hero-chip"><i>⌘</i>Full-stack</span>
-                <span className="hero-chip"><i>✦</i>AI &amp; ML</span>
-                <span className="hero-chip"><i>◆</i>Data Engineering</span>
-              </div>
-              <p className="hero-meta">
-                <span>📍 Islamabad, PK</span>
-                <span className="hero-meta-dot" aria-hidden="true" />
-                <span>Currently at PakDatacom</span>
-              </p>
+          <section className={`hero hero-v2 ${intro ? 'is-waiting' : ''}`} id="home">
+            <div className="hero-hud">
+              <span>Software Engineer</span>
+              <span className="hero-hud-mid">Full-stack · AI · Data</span>
+              <LocalTime />
             </div>
-            <div className="hero-visual ascii-hero">
-              <div className="visual-grid" />
-              <AsciiScroll animated={motion && !intro} wireframe={wireframe} />
-              <div className="visual-caption">
-                <button className="wireframe-toggle" type="button" aria-pressed={wireframe} aria-controls="ascii-portrait" onClick={() => setWireframe(!wireframe)}>
-                  Wireframe {wireframe ? "on" : "off"}
-                </button>
-                <button onClick={() => setMotion(!motion)} aria-pressed={motion}>
-                  {motion ? 'Pause' : 'Play'} motion
-                </button>
+            <div className="hero-stage">
+              <div className="hero-content">
+                <p className="hero-hello">
+                  <span className="pulse-indicator" />
+                  <span>Hi, I'm <strong>Asad</strong></span>
+                  <span className="hero-hello-sep" aria-hidden="true" />
+                  <RoleTicker />
+                </p>
+                <p className="hero-lede">I build <em>full-stack products</em> and <em>AI systems</em> that make complex problems feel simple.</p>
+                <div className="hero-actions">
+                  <MagneticButton className="button primary" href="#projects">
+                    <RollText>Explore my work</RollText> <span>↓</span>
+                  </MagneticButton>
+                  <MagneticButton className="button secondary" href={resumeUrl} target="_blank" rel="noreferrer">
+                    <RollText>View résumé</RollText> <span>↗</span>
+                  </MagneticButton>
+                </div>
+                <p className="hero-meta">
+                  <span>Currently at PakDatacom</span>
+                  <span className="hero-meta-dot" aria-hidden="true" />
+                  <span>Open to collaborations</span>
+                </p>
+              </div>
+              <div className="hero-visual ascii-hero">
+                <div className="visual-grid" />
+                <AsciiScroll animated={motion && !intro} wireframe={wireframe} />
+                <div className="visual-caption">
+                  <button className="wireframe-toggle" type="button" aria-pressed={wireframe} aria-controls="ascii-portrait" onClick={() => setWireframe(!wireframe)}>
+                    Wireframe {wireframe ? "on" : "off"}
+                  </button>
+                  <button onClick={() => setMotion(!motion)} aria-pressed={motion}>
+                    {motion ? 'Pause' : 'Play'} motion
+                  </button>
+                </div>
               </div>
             </div>
+            <HeroName ready={motion && !intro} />
           </section>
 
-          <p className="ascii-hint">✦ Hover the sphere to assemble the portrait</p>
+          <VelocityMarquee animated={motion && !intro} />
+
+          <section className="manifesto" aria-label="Introduction">
+            <p className="manifesto-label">(Intro)</p>
+            <p className="manifesto-text">
+              From smart contracts to gesture-controlled music, I build software where <em>full-stack</em>, <em>AI</em> and <em>data</em> meet, and I care as much about how it <em>feels</em> as how it works.
+            </p>
+          </section>
 
           <section id="projects" className="section">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">01 / SELECTED WORK</p>
+                <SplitText tag="p" className="eyebrow" text="01 / SELECTED WORK" splitType="chars" delay={25} duration={0.8} effect="blur" textAlign="inherit" />
                 <h2>Ideas made <em>real.</em></h2>
               </div>
               <p>Thoughtful solutions, front to back.</p>
@@ -282,13 +284,13 @@ export default function App() {
               </div>
             )}
             <button className="button secondary more-button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-              {expanded ? 'Show selected projects' : `View all ${projects.length} projects`} <span>{expanded ? '−' : '+'}</span>
+              <RollText>{expanded ? 'Show selected projects' : `View all ${projects.length} projects`}</RollText> <span>{expanded ? '−' : '+'}</span>
             </button>
           </section>
 
           <section id="about" className="section about">
             <div className="about-intro">
-              <p className="eyebrow">02 / THE PERSON BEHIND THE CODE</p>
+              <SplitText tag="p" className="eyebrow" text="02 / THE PERSON BEHIND THE CODE" splitType="chars" delay={25} duration={0.8} effect="blur" textAlign="inherit" />
               <h2 className="about-reveal">
                 <span className="reveal-word">Curious</span>{" "}
                 <span className="reveal-word">mind.</span><br />
@@ -330,7 +332,7 @@ export default function App() {
           <section id="experience" className="section">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">03 / ALONG THE WAY</p>
+                <SplitText tag="p" className="eyebrow" text="03 / ALONG THE WAY" splitType="chars" delay={25} duration={0.8} effect="blur" textAlign="inherit" />
                 <h2>Learning. Building. <em>Growing.</em></h2>
               </div>
             </div>
@@ -393,7 +395,7 @@ export default function App() {
           <section id="certifications" className="section certifications">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">04 / CONTINUOUS LEARNING</p>
+                <SplitText tag="p" className="eyebrow" text="04 / CONTINUOUS LEARNING" splitType="chars" delay={25} duration={0.8} effect="blur" textAlign="inherit" />
                 <h2>Always <em>evolving.</em></h2>
               </div>
               <p>Credentials that support the craft.</p>
@@ -418,34 +420,45 @@ export default function App() {
             </div>
             {certificates.length > 4 && (
               <button className="button secondary more-button" onClick={() => setShowAllCerts(!showAllCerts)} aria-expanded={showAllCerts}>
-                {showAllCerts ? 'Show fewer' : `View all ${certificates.length} certificates`} <span>{showAllCerts ? '−' : '+'}</span>
+                <RollText>{showAllCerts ? 'Show fewer' : `View all ${certificates.length} certificates`}</RollText> <span>{showAllCerts ? '−' : '+'}</span>
               </button>
             )}
           </section>
-
-          <section id="contact" className="contact section">
-            <div className="availability-badge">
-              <span className="availability-dot" />
-              <span>Open to collaborations</span>
-            </div>
-            <Suspense fallback={null}><ContactSignature animated={motion && !intro} /></Suspense>
-            <p className="eyebrow">HAVE SOMETHING IN MIND?</p>
-            <h2>Let's build something<br /><em>worth putting out there.</em></h2>
-            <div className="contact-actions">
-              <MagneticButton className="button primary contact-btn" href="mailto:asadbaig215@gmail.com">
-                Start a conversation <span>✉</span>
-              </MagneticButton>
-              <CopyEmail />
-            </div>
-          </section>
         </main>
 
-        <footer className="wrap footer">
-          <p>© {new Date().getFullYear()} Asad Baig · Crafted with intention.</p>
-          <div>
-            <a href="tel:+923365447781">Phone <span>↗</span></a>
-          </div>
-        </footer>
+        <FooterReveal id="contact">
+          <footer className="finale">
+            <div className="finale-inner wrap">
+              <div className="finale-top">
+                <div className="availability-badge">
+                  <span className="availability-dot" />
+                  <span>Open to collaborations</span>
+                </div>
+                <Suspense fallback={null}>
+                  <ContactSignature animated={motion && !intro} trigger=".finale-reveal" threshold={0.85} />
+                </Suspense>
+              </div>
+              <SplitText tag="p" className="eyebrow" text="HAVE SOMETHING IN MIND?" splitType="chars" delay={25} duration={0.8} effect="blur" textAlign="inherit" />
+              <h2 className="finale-title">Let's <em>talk.</em></h2>
+              <div className="contact-actions">
+                <MagneticButton className="button primary contact-btn" href="mailto:asadbaig215@gmail.com">
+                  <RollText>Start a conversation</RollText> <span>✉</span>
+                </MagneticButton>
+                <CopyEmail />
+              </div>
+              <div className="finale-bottom">
+                <nav className="finale-links" aria-label="Elsewhere">
+                  <a href="https://www.linkedin.com/in/asad-baig1744/" target="_blank" rel="noreferrer"><RollText>LinkedIn</RollText> <span>↗</span></a>
+                  <a href="https://github.com/asadbaiig" target="_blank" rel="noreferrer"><RollText>GitHub</RollText> <span>↗</span></a>
+                  <a href="mailto:asadbaig215@gmail.com"><RollText>Email</RollText> <span>↗</span></a>
+                  <a href="tel:+923365447781"><RollText>Phone</RollText> <span>↗</span></a>
+                </nav>
+                <LocalTime />
+                <p>© {new Date().getFullYear()} Asad Baig · Crafted with intention.</p>
+              </div>
+            </div>
+          </footer>
+        </FooterReveal>
       </div>
     </>
   );
