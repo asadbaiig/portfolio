@@ -124,34 +124,10 @@ p{text-wrap:pretty}
 .project-list small{display:block;margin-top:4px;font-size:15px;color:var(--muted)}
 
 /* Interpolation field */
-.field{min-width:0}
-.field-map{position:relative;aspect-ratio:1000/829;touch-action:pan-y}
-.field-map canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-.field-map canvas:active{cursor:grabbing}
-.field-map .flat-map{border-radius:var(--radius);cursor:default}
-.probe{position:absolute;left:0;top:0;transform:translate(-50%,-150%);padding:2px 8px;border-radius:6px;background:var(--ink);color:#fff;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
-.probe:empty{display:none}
 /* The dot sits on the city itself; the label hangs off one side of it. */
-.city{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;height:44px;margin:-22px 0 0 -9px;padding:0 4px;border:0;background:none;white-space:nowrap}
-.city{transition:opacity 250ms ease,visibility 250ms}
-.city[data-waiting]{opacity:0;visibility:hidden}
-.city[data-side=l]{flex-direction:row-reverse;transform:translateX(calc(-100% + 18px))}
-.city i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px #fff}
-.city span{padding:2px 7px;border-radius:6px;background:#fff;color:var(--ink);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;transition:background-color 160ms ease,color 160ms ease}
-.city b{font-weight:640}
-.city[aria-pressed=false] i{background:#fff;box-shadow:0 0 0 2px var(--red)}
-.city[aria-pressed=false] span{background:var(--ink);color:#fff}
-.city:focus-visible{outline:0;z-index:2}
-.city:focus-visible span{outline:3px solid var(--ink);outline-offset:1px}
-.field-message{min-height:3.1em;margin-top:16px}
-.field-controls{display:flex;align-items:center;gap:12px;margin-top:8px}
-.field-controls label{white-space:nowrap}
-.field-controls label b{display:inline-block;width:2em;font-variant-numeric:tabular-nums}
-.field-controls input{flex:1;min-width:80px;height:44px;margin:0;accent-color:#fff;cursor:pointer}
 
 /* Keep the whole map and its controls on one screen. */
 @media(min-width:1081px) and (min-height:720px){
-  .field{width:min(100%,(100vh - 270px)*1.206);justify-self:end}
 }
 
 /* Experience */
@@ -269,8 +245,6 @@ p{text-wrap:pretty}
   .project-list a:hover::before{transform:none}
   .project-list a:hover .wrap{translate:14px 0}
   .skill-pile .chip:not([aria-pressed=true]):hover{background:var(--chip)}
-  .city:hover{z-index:1}
-  .city[aria-pressed=true]:hover span{background:var(--sky)}
 }
 
 @media(max-width:1080px){
@@ -334,12 +308,6 @@ p{text-wrap:pretty}
   .sheet,.more-projects{border-radius:22px 22px 0 0}
   .more-projects{padding-block:48px 80px}
   .project-text p{font-size:17px}
-  .city b{display:none}
-  .city span{font-size:13px;padding:1px 5px}
-  .field-message{min-height:6.2em}
-  .field-controls{flex-wrap:wrap;gap:8px 16px}
-  .field-controls label{width:100%}
-  .field-controls input{width:100%;flex:none}
   .experience-row{grid-template-columns:minmax(0,1fr);gap:0}
   .experience-side{display:contents}
   .year{position:sticky;top:64px;z-index:1;margin:20px -20px 0;padding:14px 20px;background:var(--roof);font-size:26vw}
@@ -380,9 +348,6 @@ p{text-wrap:pretty}
 .about-stage{contain:paint}
 .sheet-rose{background:#c4818f;color:#160b0e}
 .sheet-rose .tech{color:#4a2a31}
-.field-map .flat-map{cursor:crosshair}
-.field-legend{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--pine-muted);font-variant-numeric:tabular-nums}
-.field-legend i{flex:1;max-width:260px;height:8px;border-radius:4px;background:linear-gradient(90deg,#3c8a92,#80b698 27%,#f0d476 51%,#eb8a42 76%,#c43024)}
 .eyebrow-small{margin-bottom:-6px;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--pine-muted)}.compare{aspect-ratio:722/406}
 .compare canvas{position:absolute;inset:0;width:100%;height:100%}
 .grade-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -392,3 +357,23 @@ p{text-wrap:pretty}
 .gesture-key li{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:#ffffff14;color:var(--pine-muted);font-size:14px}
 .gesture-key b{color:#fff;font-size:15px;font-weight:600}
 @media(max-width:760px){.gesture-key{grid-template-columns:1fr}}
+/* Sales forecast chart */
+.sales{min-width:0}
+.sales-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sales-tabs button{min-height:40px;padding:0 16px;border:1px solid #ffffff38;border-radius:20px;background:transparent;color:#fff;font-size:15px;font-weight:560;cursor:pointer;transition:background-color 160ms ease,color 160ms ease}
+.sales-tabs button[aria-pressed=true]{background:#fff;color:var(--pine)}
+.sales-chart{display:block;width:100%;height:auto;border-radius:var(--radius);background:#0f2a21}
+.sales-grid{stroke:#ffffff17}
+.sales-axis{fill:#b4c9c0;font-size:13px;font-variant-numeric:tabular-nums}
+.sales-shock{fill:#ffffff0d}
+.sales-split{stroke:#ffffff55;stroke-dasharray:3 4}
+.sales-past{fill:none;stroke:#bddaf5;stroke-width:2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.sales-ahead{fill:none;stroke:#f0d476;stroke-width:2.6;stroke-dasharray:6 5;opacity:0}
+.sales-band{fill:#f0d47633;opacity:0}
+.sales[data-shown] .sales-past{animation:sales-draw 1.8s var(--ease-out,ease-out) forwards}
+.sales[data-shown] .sales-band,.sales[data-shown] .sales-ahead{animation:sales-fade .7s ease 1.6s forwards}
+@keyframes sales-draw{to{stroke-dashoffset:0}}
+@keyframes sales-fade{to{opacity:1}}
+.sales-note{margin-top:14px;color:#dbe7e1;font-size:15px;line-height:1.5}
+.sales-note b{color:#fff;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.sales-past{stroke-dashoffset:0}.sales-band,.sales-ahead{opacity:1}}

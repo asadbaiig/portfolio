@@ -47,8 +47,8 @@ export const projects = {
   },
   sales: {
     title: 'Sales forecasting',
-    text: 'Forecasts 2026 demand by country and product, with confidence intervals to show the uncertainty.',
-    tech: 'Python, Pandas, NumPy, Matplotlib',
+    text: 'Forecasts 2026 demand for 37 country and product series from nine years of monthly sales. For each series it tries Prophet, SARIMA and Holt-Winters, and keeps whichever predicts held-out months best.',
+    tech: 'Python, Prophet, statsmodels, pmdarima, Pandas, Power BI',
     url: `${github}/Sales_Forecasting`,
   },
   locksmith: {
@@ -72,7 +72,7 @@ export const projects = {
   },
 };
 
-export const moreProjects = ['weather', 'chatbot', 'sales', 'locksmith', 'shop'];
+export const moreProjects = ['weather', 'chatbot', 'locksmith', 'shop'];
 
 export const jobs = [
   {

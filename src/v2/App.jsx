@@ -3,7 +3,7 @@ import About from './About.jsx';
 import Contact from './Contact.jsx';
 import HeroPhoto from './HeroPhoto.jsx';
 import Icon from './Icon.jsx';
-import PakistanMap from './PakistanMap.jsx';
+import SalesChart from './SalesChart.jsx';
 import useScrollMotion from './scrollMotion.js';
 import { Certificates, Compare, DemoVideo, Experience, External, Skills } from './parts.jsx';
 import { media, moreProjects, projects, resumeUrl } from './content.js';
@@ -96,14 +96,10 @@ export default function App() {
               <div className="shot"><img src={media('pressd.png')} width="1600" height="900" loading="lazy" alt="press'd home page: a pink hero reading Press-on nails, painted by hand, above a row of yellow French-tip nails" /></div>
             </div>
           </article>
-          <article className="sheet sheet-pine sheet-map" id="interpolation">
+          <article className="sheet sheet-pine" id="sales">
             <div className="wrap sheet-row">
-              <div className="project-text">
-                <h3>Weather between cities</h3>
-                <p>The interpolation method I used on station data at WeatherWalayPK, running live. Ten real city readings, and every other point estimated from its neighbours. Click a city to remove it and see how far off the guess gets.</p>
-                <p className="tech">Inverse distance weighting, Canvas, Open-Meteo data</p>
-              </div>
-              <PakistanMap />
+              <ProjectText project={projects.sales} />
+              <SalesChart />
             </div>
           </article>
           <div className="more-projects">
