@@ -7,11 +7,12 @@ export const github = 'https://github.com/asadbaiig';
 export const linkedin = 'https://www.linkedin.com/in/asad-baig1744/';
 
 export const about = [
-  'I studied software engineering at Air University in Islamabad, from 2022 to 2026.',
-  'Most of my work is AI and backend: FastAPI services, weather data and RAG systems.',
-  'My own projects wander further, from smart contracts to music you control with your hands.',
-  'I care as much about how software feels as how it works.',
+  'I got into AI by exploring it: building small things just to see what they could do.',
+  'Now I turn messy real-world data, like weather stations and satellite images, into something people can use.',
+  'Away from the screen I’m hiking, travelling and taking photos. The pictures on this site come from those trips.',
+  'Next, I’m looking for AI engineering roles where I can keep exploring.',
 ];
+export const facts = ['Islamabad, Pakistan', 'BS Software Engineering, Air University ’26', 'Open to AI engineering roles'];
 
 export const projects = {
   smartrent: {

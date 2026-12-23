@@ -26,7 +26,7 @@ export function DemoVideo() {
     <div className="demo">
     <div className="shot">
       <video
-        ref={ref} src={media('handsfree.mp4')} poster={media('handsfree-poster.webp')} width="1280" height="606"
+        ref={ref} src={media('handsfree.mp4')} poster={media('handsfree-poster.webp')} width="1600" height="760"
         loop muted playsInline preload="none"
         aria-label="Screen recording of Handsfree changing tracks and volume from hand gestures"
       />

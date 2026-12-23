@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import { about, media } from './content.js';
+import { about, facts, media } from './content.js';
 
 const ALT = 'Asad drawn in points of light, looking up';
 
@@ -47,6 +47,7 @@ export default function About() {
       <div className="wrap about-text">
         <h2>About me</h2>
         {about.map(line => <p className="about-line" key={line}>{line}</p>)}
+        <ul className="about-facts">{facts.map(f => <li key={f}>{f}</li>)}</ul>
       </div>
     </section>
   );

@@ -7,3 +7,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .tmp/
+
+# Raw screen recordings (only the compressed copy in public/media is published)
+media/Screen Recording*.mp4
