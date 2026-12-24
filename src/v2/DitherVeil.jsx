@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget } from 'ogl';
 
 import './DitherVeil.css';
+import { MIN_FRAME_MS, warmUp } from './gl.js';
 
 const DEFAULT_SRC = 'https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop';
 
@@ -422,13 +423,15 @@ const DitherVeil = ({
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: false, antialias: false });
+    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 1.5), alpha: false, antialias: false });
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     container.appendChild(canvas);
+
+    const begin = () => {
 
     const floatMask = renderer.isWebgl2 && !!renderer.getExtension('EXT_color_buffer_float');
     const geometry = new Triangle(gl);
@@ -614,6 +617,7 @@ const DitherVeil = ({
 
     const frame = now => {
       raf = 0;
+      if (visible && now - last < MIN_FRAME_MS) { raf = requestAnimationFrame(frame); return; }
       if (resizePending) {
         resizePending = false;
         applyLayout();
@@ -812,6 +816,15 @@ const DitherVeil = ({
       container.removeEventListener('pointerdown', onDown);
       container.removeEventListener('pointerleave', onLeave);
       container.removeEventListener('pointercancel', onLeave);
+    };
+    };
+
+    let gone = false;
+    let stop;
+    warmUp(gl, [[vertex, maskFragment], [vertex, viewFragment]]).then(() => { if (!gone) stop = begin(); });
+    return () => {
+      gone = true;
+      stop?.();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };

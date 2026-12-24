@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import './GridDistortion.css';
+import { MIN_FRAME_MS } from './gl.js';
 
 const VERTEX = `#version 300 es
 in vec2 aPosition;
@@ -339,6 +340,7 @@ const GridDistortion = ({
     const frame = now => {
       raf = 0;
       if (!alive || !visible) return;
+      if (last && now - last < MIN_FRAME_MS) { raf = requestAnimationFrame(frame); return; }
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;

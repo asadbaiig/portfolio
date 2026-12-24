@@ -2,6 +2,7 @@ import Matter from 'matter-js';
 
 const { Bodies, Body, Composite, Engine } = Matter;
 const WALL = 200;
+const STEP = 1000 / 60; // the longest step matter-js accepts without a warning
 
 // Drops the skill buttons into their box as solid objects. They stay real buttons: only their transform changes.
 export default function createPile(box, chips) {
@@ -48,7 +49,7 @@ export default function createPile(box, chips) {
       const x = Math.min(Math.max(held.x, held.body.w / 2), width - held.body.w / 2), y = Math.min(held.y, height - held.body.h / 2);
       Body.setVelocity(held.body, { x: (x - held.body.position.x) * 0.28, y: (y - held.body.position.y) * 0.28 });
     }
-    for (let left = gap; left > 0.5; left -= 16.67) Engine.update(engine, Math.min(left, 16.67));
+    for (let left = gap; left > 0.5; left -= STEP) Engine.update(engine, Math.min(left, STEP));
     draw();
     const moving = held || bodies.some(b => !b.isSleeping);
     frame = active && moving ? requestAnimationFrame(loop) : 0;

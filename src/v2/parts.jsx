@@ -14,19 +14,21 @@ export function DemoVideo() {
   useEffect(() => {
     const video = ref.current;
     if (paused) { video.pause(); return; }
-    const observer = new IntersectionObserver(entries => {
-      const entry = entries.at(-1);
-      if (entry.isIntersecting) video.play().catch(() => {});
-      else video.pause();
-    }, { threshold: 0.25 });
+    let inView = false, covered = false;
+    const sync = () => { if (inView && !covered) video.play().catch(() => {}); else video.pause(); };
+    const observer = new IntersectionObserver(entries => { inView = entries.at(-1).isIntersecting; sync(); }, { threshold: 0.25 });
     observer.observe(video);
-    return () => observer.disconnect();
+    // The next sheet slides over this one, so stop playing once it hides the video.
+    const cover = new IntersectionObserver(entries => { covered = entries.at(-1).isIntersecting; sync(); }, { rootMargin: '0px 0px -70% 0px' });
+    const next = video.closest('.sheet')?.nextElementSibling;
+    if (next) cover.observe(next);
+    return () => { observer.disconnect(); cover.disconnect(); };
   }, [paused]);
   return (
     <div className="demo">
     <div className="shot">
       <video
-        ref={ref} src={media('handsfree.mp4')} poster={media('handsfree-poster.webp')} width="1600" height="760"
+        ref={ref} src={media('handsfree.mp4')} poster={media('handsfree-poster.webp')} width="1280" height="608"
         loop muted playsInline preload="none"
         aria-label="Screen recording of Handsfree changing tracks and volume from hand gestures"
       />
@@ -72,13 +74,19 @@ export function Compare() {
   // Load the photo once, and draw the untouched version.
   useEffect(() => {
     const image = new Image();
-    image.src = media('lut-valley.webp');
-    image.decode().then(() => {
+    const near = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      near.disconnect();
+      image.src = media('lut-valley.webp');
+      image.decode().then(() => {
       const ctx = before.current.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(image, CROP.x, CROP.y, CROP.w, CROP.h, 0, 0, CROP.w, CROP.h);
       pixels.current = ctx.getImageData(0, 0, CROP.w, CROP.h);
       setReady(true);
-    }).catch(() => {});
+      }).catch(() => {});
+    }, { rootMargin: '1200px 0px' });
+    near.observe(ref.current);
+    return () => near.disconnect();
   }, []);
   // Build the lookup table for the chosen grade and apply it.
   useEffect(() => {
@@ -243,7 +251,7 @@ export function Certificates() {
         ))}
       </ul>
       <div className="cert-preview" aria-hidden="true">
-        {certificates.map((c, i) => <img key={c.url} src={media(c.image)} alt="" loading="lazy" style={{ '--depth': order.indexOf(i), '--lean': `${[0, 5, -6, 9, -3, 7, -9][i]}deg`, zIndex: certificates.length - order.indexOf(i) }} />)}
+        {certificates.map((c, i) => <img key={c.url} src={media(c.image)} alt="" loading="lazy" style={{ '--depth': order.indexOf(i), '--lean': `${[0, 5, -6, 9, -3][i]}deg`, zIndex: certificates.length - order.indexOf(i) }} />)}
       </div>
     </div>
   );

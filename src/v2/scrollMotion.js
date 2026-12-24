@@ -26,6 +26,10 @@ const steps = () => [
       sheets.slice(0, -1).forEach((sheet, i) => {
         scrub(sheet.firstElementChild, { scale: 1, opacity: 1 }, { scale: 0.9, opacity: 0.25 }, sheets[i + 1], 'top bottom', 'top top+=72');
       });
+      // Covered sheets stay pinned underneath, and each one costs a full-screen layer. Stop drawing what cannot be seen:
+      // a sheet's content once the next sheet is in place, and its background once the one after that is.
+      const hide = (target, cover) => cover && ScrollTrigger.create({ trigger: cover, start: 'top top+=72', end: 'max', toggleClass: { targets: target, className: 'covered' } });
+      sheets.forEach((sheet, i) => { hide(sheet.firstElementChild, sheets[i + 1]); hide(sheet, sheets[i + 2]); });
     });
   },
   // Headings rise line by line, once. Ones already on screen stay put.
@@ -62,6 +66,14 @@ const idle = () => new Promise(done => {
   if (window.requestIdleCallback) requestIdleCallback(done, { timeout: 250 });
   else setTimeout(done, 30);
 });
+
+// Tabbing to something in a sheet can leave it hidden behind the sheets that slide over it. Bring that sheet back to the top.
+const onFocus = ({ target }) => {
+  const sheet = target.closest('.sheet');
+  if (!sheet || !target.matches(':focus-visible') || getComputedStyle(sheet).position !== 'sticky') return;
+  const start = document.querySelector('.projects-title').getBoundingClientRect().bottom + scrollY;
+  scrollTo({ top: start + all('.sheet').indexOf(sheet) * sheet.offsetHeight - 72 });
+};
 
 export default function useScrollMotion() {
   useEffect(() => {
@@ -106,12 +118,14 @@ export default function useScrollMotion() {
     })();
 
     calm.addEventListener('change', onCalm);
+    addEventListener('focusin', onFocus);
     moves.forEach(name => addEventListener(name, onMove, { once: true, passive: true }));
     return () => {
       gone = true;
       clearTimeout(timer);
       observer.disconnect();
       calm.removeEventListener('change', onCalm);
+      removeEventListener('focusin', onFocus);
       moves.forEach(name => removeEventListener(name, onMove));
       undo();
     };

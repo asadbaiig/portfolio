@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import ContactSignature from '../ContactSignature.jsx';
 import Icon from './Icon.jsx';
 import Lightfall from './Lightfall.jsx';
+import WhenNear from './WhenNear.jsx';
 import { CopyEmail, External } from './parts.jsx';
 import { email, github, linkedin, resumeUrl } from './content.js';
 
@@ -17,7 +18,7 @@ export default function Contact() {
 
   return (
     <footer className="contact later" id="contact" data-sky="dark">
-      <Lightfall
+      <WhenNear><Lightfall
         className="contact-lightfall"
         colors={['#ffffff']}
         backgroundColor="#94a3b8"
@@ -32,9 +33,9 @@ export default function Contact() {
         holdToWarp={false}
         intro
         dpr={1.5}
-      />
+      /></WhenNear>
       <div className="wrap contact-top">
-        <h2>I’m open to collaborations. Send me an email.</h2>
+        <h2>I’m looking for AI engineering roles. Send me an email.</h2>
         <a className="contact-email" href={`mailto:${email}`}>{email}</a>
         <div className="actions">
           <CopyEmail />

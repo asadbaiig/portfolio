@@ -4,6 +4,7 @@ import Contact from './Contact.jsx';
 import GooeyNav from './GooeyNav.jsx';
 import HeroPhoto from './HeroPhoto.jsx';
 import Icon from './Icon.jsx';
+import RagDemo from './RagDemo.jsx';
 import SalesChart from './SalesChart.jsx';
 import useScrollMotion from './scrollMotion.js';
 import { Certificates, Compare, DemoVideo, Experience, External, Skills } from './parts.jsx';
@@ -11,6 +12,8 @@ import { media, moreProjects, projects, resumeUrl } from './content.js';
 
 const links = [['Projects', '#projects'], ['Experience', '#experience'], ['Skills', '#skills'], ['About', '#about']];
 const gooeyItems = links.map(([label, href]) => ({ label, href }));
+// The effect's own dark theme leaves the labels too faint to read over the light page.
+const navColours = { '--gn-frame': 'rgba(24, 28, 28, 0.84)', '--gn-muted': 'rgba(244, 244, 245, 0.86)' };
 
 // Which section is on screen, so the nav pill can follow the scroll.
 function useActiveSection() {
@@ -46,7 +49,7 @@ function Header() {
         <a className="brand" href="#home">Asad Baig</a>
         <button type="button" className="menu-button" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
         <nav id="nav" aria-label="Main" data-open={open || undefined} onClick={event => { if (event.target.closest('a')) setOpen(false); }}>
-          <GooeyNav className="nav-gooey" items={gooeyItems} activeIndex={active} onChange={setActive} theme="dark" size="md" particleCount={15} spread={56} animationTime={600} timeVariance={300} gooeyness={0.5} wobble={0.5} />
+          <GooeyNav className="nav-gooey" items={gooeyItems} activeIndex={active} onChange={setActive} theme="dark" size="md" particleCount={15} spread={56} animationTime={600} timeVariance={300} gooeyness={0.5} wobble={0.5} style={navColours} />
           {links.map(([label, href]) => <a key={href} className="nav-plain" href={href}>{label}</a>)}
           <a className="button button-small" href="#contact">Contact me</a>
         </nav>
@@ -61,7 +64,7 @@ function ProjectText({ project }) {
       <h3>{project.title}</h3>
       <p>{project.text}</p>
       <p className="tech">{project.tech}</p>
-      <External href={project.url}>{project.linkLabel || 'See the code'}</External>
+      <External href={project.url}>See the code</External>
     </div>
   );
 }
@@ -92,16 +95,22 @@ export default function App() {
 
         <section className="later" id="projects">
           <h2 className="wrap projects-title">Projects</h2>
+          <article className="sheet sheet-pine">
+            <div className="wrap sheet-row">
+              <ProjectText project={projects.chatbot} />
+              <RagDemo />
+            </div>
+          </article>
           <article className="sheet sheet-sky">
             <div className="wrap sheet-row">
               <ProjectText project={projects.smartrent} />
-              <div className="shot shot-tilt"><img src={media('smartrent.webp')} width="1600" height="766" loading="lazy" alt="SmartRent home page with property search and a listing photo" /></div>
+              <div className="shot shot-tilt"><img src={media('smartrent.webp')} width="1600" height="720" loading="lazy" alt="SmartRent home page, with buttons to list a property or find one" /></div>
             </div>
           </article>
-          <article className="sheet sheet-pine">
+          <article className="sheet sheet-pine" id="sales">
             <div className="wrap sheet-row">
-              <ProjectText project={projects.handsfree} />
-              <DemoVideo />
+              <ProjectText project={projects.sales} />
+              <SalesChart />
             </div>
           </article>
           <article className="sheet sheet-cream">
@@ -110,16 +119,10 @@ export default function App() {
               <Compare />
             </div>
           </article>
-          <article className="sheet sheet-rose">
+          <article className="sheet sheet-pine">
             <div className="wrap sheet-row">
-              <ProjectText project={projects.pressd} />
-              <div className="shot"><img src={media('pressd.png')} width="1600" height="900" loading="lazy" alt="press'd home page: a pink hero reading Press-on nails, painted by hand, above a row of yellow French-tip nails" /></div>
-            </div>
-          </article>
-          <article className="sheet sheet-pine" id="sales">
-            <div className="wrap sheet-row">
-              <ProjectText project={projects.sales} />
-              <SalesChart />
+              <ProjectText project={projects.handsfree} />
+              <DemoVideo />
             </div>
           </article>
           <div className="more-projects">

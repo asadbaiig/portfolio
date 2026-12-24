@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import './Lightfall.css';
+import { MIN_FRAME_MS, warmUp } from './gl.js';
+
+const MAX_PIXELS = 1.6e6;
 
 const MAX_COLORS = 8;
 const BLOOM_LEVELS = 4;
@@ -380,6 +383,7 @@ const Lightfall = ({
     });
     if (!container || !canvas || !gl) return undefined;
 
+    const begin = () => {
     const floatTargets = !!gl.getExtension('EXT_color_buffer_float');
     const streakProgram = link(gl, STREAKS);
     const downProgram = link(gl, DOWNSAMPLE);
@@ -584,6 +588,7 @@ const Lightfall = ({
     const frame = now => {
       raf = 0;
       if (!visible || document.hidden) return;
+      if (last && now - last < MIN_FRAME_MS) { raf = requestAnimationFrame(frame); return; }
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
@@ -629,7 +634,7 @@ const Lightfall = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, s.dpr || 2, Math.sqrt(MAX_PIXELS / (width * height)));
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       render();
@@ -729,6 +734,13 @@ const Lightfall = ({
       gl.deleteVertexArray(vao);
       if (!canvas.isConnected && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
+    };
+
+    let gone = false;
+    let stop;
+    const setup = program => gl.bindAttribLocation(program, 0, 'aPosition');
+    warmUp(gl, [STREAKS, DOWNSAMPLE, BLUR, COMPOSITE].map(source => [VERTEX, source, setup])).then(() => { if (!gone) stop = begin(); });
+    return () => { gone = true; stop?.(); };
   }, [generation]);
 
   useEffect(() => {

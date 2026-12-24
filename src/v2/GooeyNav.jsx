@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import './GooeyNav.css';
+import { warmUp, whenSettled } from './gl.js';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -266,13 +267,29 @@ const GooeyNav = ({
     if (!stage || !canvas || !list || !overlay || !fallback) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
-    const pipeline = gl ? build(gl) : null;
-    fallback.style.display = pipeline ? 'none' : 'block';
-    canvas.style.display = pipeline ? 'block' : 'none';
+    let gl = null;
+    let pipeline = null;
+    // A plain pill shows first. The liquid one takes over once its shader is ready.
+    fallback.style.display = 'block';
+    canvas.style.display = 'none';
+    const upgrade = async () => {
+      // On phones the menu replaces this nav, so there is nothing to draw.
+      const context = disposed || reduced || !stage.offsetWidth ? null : canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+      if (!context) return;
+      await warmUp(context, [[VERTEX, FRAGMENT]]);
+      if (disposed) return;
+      gl = context;
+      pipeline = build(gl);
+      if (!pipeline) return;
+      fallback.style.display = 'none';
+      canvas.style.display = 'block';
+      render();
+    };
+    const cancelUpgrade = whenSettled(upgrade);
 
     const view = { width: 0, height: 0 };
     let rects = [];
+    let letters = [];
     let target = -1;
     const pills = new Map();
     const drops = [];
@@ -308,8 +325,21 @@ const GooeyNav = ({
         const rect = item.getBoundingClientRect();
         return { x: rect.left - box.left, y: rect.top - box.top, w: rect.width, h: rect.height };
       });
+      const range = document.createRange();
+      letters = Array.from(list.querySelectorAll('.gooey-nav__link'), link => {
+        range.selectNodeContents(link);
+        const text = range.getBoundingClientRect();
+        return {
+          left: Math.floor(text.left - box.left),
+          top: Math.floor(text.top - box.top),
+          right: Math.ceil(text.right - box.left),
+          bottom: Math.ceil(text.bottom - box.top)
+        };
+      });
     };
 
+    // The dark labels show only where the liquid covers them. Following its edge across the whole bar was the costliest script on
+    // the page, so this follows it across the lettering only, in strips 2px high.
     const trace = (boxes, blobs, smooth) => {
       const field = (x, y) => {
         let d = 1e5;
@@ -336,25 +366,27 @@ const GooeyNav = ({
         }
         return d;
       };
-      const step = 2;
+      const step = 3;
       const parts = [];
-      for (let y = 0; y < view.height; y += 1) {
-        const cy = y + 0.5;
-        let previous = field(0, cy);
-        let start = previous < 0 ? 0 : null;
-        for (let x = step; x <= view.width + step; x += step) {
-          const value = field(Math.min(x, view.width), cy);
-          if (previous < 0 !== value < 0) {
-            const cross = x - step + (step * previous) / (previous - value);
-            if (value < 0) start = cross;
-            else if (start !== null) {
-              parts.push(`M${start.toFixed(1)},${y}H${cross.toFixed(1)}V${y + 1}H${start.toFixed(1)}Z`);
-              start = null;
+      const strip = (from, to, y) => parts.push(`M${from.toFixed(1)},${y}H${to.toFixed(1)}V${y + 2}H${from.toFixed(1)}Z`);
+      for (const { left, top, right, bottom } of letters) {
+        for (let y = top; y < bottom; y += 2) {
+          let previous = field(left, y + 1);
+          let start = previous < 0 ? left : null;
+          for (let x = left + step; x < right + step; x += step) {
+            const value = field(x, y + 1);
+            if (previous < 0 !== value < 0) {
+              const cross = x - step + (step * previous) / (previous - value);
+              if (value < 0) start = cross;
+              else if (start !== null) {
+                strip(start, cross, y);
+                start = null;
+              }
             }
+            previous = value;
           }
-          previous = value;
+          if (start !== null) strip(start, right, y);
         }
-        if (start !== null) parts.push(`M${start.toFixed(1)},${y}H${view.width}V${y + 1}H${start.toFixed(1)}Z`);
       }
       return parts.join('');
     };
@@ -718,6 +750,7 @@ const GooeyNav = ({
 
     return () => {
       disposed = true;
+      cancelUpgrade();
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       list.removeEventListener('pointerover', onOver);

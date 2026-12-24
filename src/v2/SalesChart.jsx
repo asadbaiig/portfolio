@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import useShown from './useShown.js';
 
 // Synthetic, anonymised series in the shape of the project's charts: 2017 to 2025 monthly history
 // with a 2020 to 2021 shock, then a 12-month 2026 forecast inside a widening band.
@@ -28,16 +29,9 @@ const fmt = v => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${Math.round(v)}`);
 
 export default function SalesChart() {
   const [pick, setPick] = useState(0);
-  const [shown, setShown] = useState(false);
   const ref = useRef(null);
+  const shown = useShown(ref);
   const data = useMemo(() => MARKETS.map(series), []);
-
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(true); return; }
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setShown(true); observer.disconnect(); } }, { threshold: 0.35 });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
 
   const { past, ahead, band } = data[pick];
   const top = Math.max(...past, ...ahead.map((v, k) => v + band[k])) * 1.08;
@@ -52,7 +46,7 @@ export default function SalesChart() {
 
   return (
     <div className="sales" ref={ref} data-shown={shown || undefined}>
-      <div className="sales-tabs" role="group" aria-label="Market">
+      <div className="tabs" role="group" aria-label="Market">
         {MARKETS.map((m, i) => <button key={m.name} type="button" aria-pressed={pick === i} onClick={() => setPick(i)}>{m.name}</button>)}
       </div>
       <svg className="sales-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${MARKETS[pick].name}: monthly sales 2017 to 2025 and a 2026 forecast with an uncertainty band`}>
@@ -70,7 +64,7 @@ export default function SalesChart() {
         <path key={`p${pick}`} d={line(past, 0)} className="sales-past" pathLength="1" />
         <path key={`f${pick}`} d={line(joined, HISTORY - 1)} className="sales-ahead" />
       </svg>
-      <p className="sales-note">
+      <p className="demo-note">
         2026 forecast for {MARKETS[pick].name}: <b>{fmt(total)}</b> units, {change >= 0 ? 'up' : 'down'} <b>{Math.abs(change).toFixed(1)}%</b> on 2025. Illustrative data: the real client figures stay private.
       </p>
     </div>
