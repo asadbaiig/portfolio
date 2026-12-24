@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import GridDistortion from './GridDistortion.jsx';
 import { media } from './content.js';
 import { whenSettled } from './gl.js';
+import { useLook } from './look.js';
 
 const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The plain photo stays underneath, so the hero still shows if WebGL is missing.
 export default function HeroPhoto() {
-  const src = media('asad-mountains.webp');
+  const src = useLook()?.photos['asad-mountains.webp'] ?? media('asad-mountains.webp');
   const [ready, setReady] = useState(false);
   // Show the photo first, then add the effect once the page has settled.
   useEffect(() => (still ? undefined : whenSettled(() => setReady(true))), []);

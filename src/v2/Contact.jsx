@@ -5,11 +5,13 @@ import Lightfall from './Lightfall.jsx';
 import WhenNear from './WhenNear.jsx';
 import { CopyEmail, External } from './parts.jsx';
 import { email, github, linkedin, resumeUrl } from './content.js';
+import { useLook } from './look.js';
 
 const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', hour12: false });
 
 export default function Contact() {
   const [now, setNow] = useState(() => parts.format(new Date()));
+  const colours = useLook()?.colours;
 
   useEffect(() => {
     const id = setInterval(() => setNow(parts.format(new Date())), 10000);
@@ -20,8 +22,8 @@ export default function Contact() {
     <footer className="contact later" id="contact" data-sky="dark">
       <WhenNear><Lightfall
         className="contact-lightfall"
-        colors={['#ffffff']}
-        backgroundColor="#94a3b8"
+        colors={[colours?.paper ?? '#ffffff']}
+        backgroundColor={colours?.haze ?? '#94a3b8'}
         speed={0.3}
         streakCount={2}
         streakWidth={0.8}

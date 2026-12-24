@@ -375,7 +375,8 @@ const GridDistortion = ({
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         state.imageAspect = image.naturalWidth / Math.max(1, image.naturalHeight);
         layout();
-        if (settingsRef.current.intro && !reduce) scramble();
+        // Local change: only the first photo gets the intro, so swapping it later does not replay it.
+        if (settingsRef.current.intro && !reduce && !state.loaded) scramble();
         state.loaded = true;
         wake();
       };

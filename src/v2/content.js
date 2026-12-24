@@ -29,7 +29,7 @@ export const projects = {
   },
   lut: {
     title: '3D LUT generator',
-    text: 'Builds colour lookup tables with inverse distance weighting and applies them to images in real time.',
+    text: 'Builds colour lookup tables with inverse distance weighting and applies them to images in real time. A small version runs here, and it can recolour this whole page.',
     tech: 'Python, OpenCV, NumPy',
     url: `${github}/IDW-Based-3D-LUT-Generator-Visualization-and-Image-Application`,
   },

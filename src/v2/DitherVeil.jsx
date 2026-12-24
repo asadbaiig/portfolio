@@ -394,6 +394,8 @@ const DitherVeil = ({
   const containerRef = useRef(null);
   const settingsRef = useRef(null);
   const wakeRef = useRef(() => {});
+  const srcRef = useRef(src);
+  const loadRef = useRef(null);
 
   useEffect(() => {
     settingsRef.current = {
@@ -743,12 +745,21 @@ const DitherVeil = ({
     };
     wakeRef.current = wake;
 
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.decoding = 'async';
-    img.onload = () => {
+    // Local change: a new src swaps the photo in place. Only the first photo gets the intro.
+    let img;
+    const load = url => {
+      if (img) img.onload = null;
+      img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = show;
+      img.src = url;
+    };
+    const show = () => {
+      if (!image) introStart = performance.now();
       image = img;
       imageTexture.image = img;
+      diffusedKey = '';
       try {
         if (samplerContext) {
           const edge = measureEdge(samplerContext, img);
@@ -756,10 +767,10 @@ const DitherVeil = ({
           viewUniforms.uKey.value = edge.plain ? 1 : 0;
         }
       } catch {}
-      introStart = performance.now();
       wake();
     };
-    img.src = src;
+    loadRef.current = load;
+    load(srcRef.current);
 
     const locate = e => {
       const rect = container.getBoundingClientRect();
@@ -808,6 +819,7 @@ const DitherVeil = ({
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = () => {};
+      loadRef.current = null;
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       img.onload = null;
@@ -828,6 +840,11 @@ const DitherVeil = ({
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
+  }, []);
+
+  useEffect(() => {
+    srcRef.current = src;
+    loadRef.current?.(src);
   }, [src]);
 
   return <div ref={containerRef} className={`dither-veil ${className}`.trim()} style={style} />;

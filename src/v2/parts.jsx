@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Icon from './Icon.jsx';
 import { applyLut, buildLut, grades } from './lut.js';
+import { useLook, wearLook } from './look.js';
 import { certificates, email, jobs, media, projects, skills } from './content.js';
 
 export function External({ href, children }) {
@@ -49,6 +50,8 @@ const CROP = { x: 0, y: 430, w: 722, h: 406 }; // a landscape slice: snow peaks,
 
 export function Compare() {
   const [grade, setGrade] = useState(Object.keys(grades)[0]);
+  const worn = useLook()?.name; // the look the whole page wears, if any
+  useEffect(() => { if (worn) setGrade(worn); }, [worn]);
   const ref = useRef(null);
   const before = useRef(null);
   const after = useRef(null);
@@ -111,8 +114,11 @@ export function Compare() {
       </div>
       <div className="grade-picker" role="group" aria-label="Colour grade">
         {Object.keys(grades).map(name => (
-          <button key={name} type="button" aria-pressed={grade === name} onClick={() => setGrade(name)}>{name}</button>
+          <button key={name} type="button" aria-pressed={grade === name} onClick={event => { setGrade(name); if (worn) wearLook(name, event.currentTarget); }}>{name}</button>
         ))}
+        <button type="button" className="grade-page" onClick={event => wearLook(worn ? '' : grade, event.currentTarget)}>
+          {worn ? 'Original colours' : 'Colour this whole page'}
+        </button>
       </div>
     </div>
   );

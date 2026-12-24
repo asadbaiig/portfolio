@@ -5,6 +5,7 @@ const paths = {
   check: 'm5 12.5 4.5 4.5L19 7.5',
   pause: 'M9 5v14M15 5v14',
   play: 'M7 5l12 7-12 7z',
+  close: 'M6 6l12 12M18 6 6 18',
   reset: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5',
 };
 

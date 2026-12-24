@@ -4,6 +4,7 @@ import Contact from './Contact.jsx';
 import GooeyNav from './GooeyNav.jsx';
 import HeroPhoto from './HeroPhoto.jsx';
 import Icon from './Icon.jsx';
+import PageLook from './PageLook.jsx';
 import RagDemo from './RagDemo.jsx';
 import SalesChart from './SalesChart.jsx';
 import useScrollMotion from './scrollMotion.js';
@@ -95,7 +96,7 @@ export default function App() {
 
         <section className="later" id="projects">
           <h2 className="wrap projects-title">Projects</h2>
-          <article className="sheet sheet-pine">
+          <article className="sheet sheet-dark sheet-pine">
             <div className="wrap sheet-row">
               <ProjectText project={projects.chatbot} />
               <RagDemo />
@@ -107,7 +108,7 @@ export default function App() {
               <div className="shot shot-tilt"><img src={media('smartrent.webp')} width="1600" height="720" loading="lazy" alt="SmartRent home page, with buttons to list a property or find one" /></div>
             </div>
           </article>
-          <article className="sheet sheet-pine" id="sales">
+          <article className="sheet sheet-dark sheet-plum" id="sales">
             <div className="wrap sheet-row">
               <ProjectText project={projects.sales} />
               <SalesChart />
@@ -119,7 +120,7 @@ export default function App() {
               <Compare />
             </div>
           </article>
-          <article className="sheet sheet-pine">
+          <article className="sheet sheet-dark sheet-slate">
             <div className="wrap sheet-row">
               <ProjectText project={projects.handsfree} />
               <DemoVideo />
@@ -157,6 +158,7 @@ export default function App() {
       </main>
 
       <Contact />
+      <PageLook />
     </>
   );
 }
