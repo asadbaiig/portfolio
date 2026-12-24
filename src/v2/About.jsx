@@ -17,7 +17,6 @@ export default function About() {
           revealRadius={180}
           softness={0.6}
           linger={1.2}
-          wander
         /></WhenNear>
       </div>
       <div className="wrap about-text">
