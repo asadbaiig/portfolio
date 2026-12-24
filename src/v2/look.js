@@ -8,15 +8,16 @@ import { media } from './content.js';
 // The colours set at the top of v2.css, grouped by what they do.
 const behindText = ['snow', 'tint', 'sky', 'cream', 'sage'];
 const text = ['ink', 'muted'];
-// These sit behind white text, each with the least contrast it needs. The dark cards need more than the
+// These sit behind white text, each with the least contrast it needs. The dark ones need more than the
 // roof red because they also carry softer text on lighter panels.
-const behindWhiteText = { pine: 9.5, plum: 9.5, slate: 9.5, roof: 4.6 };
-const names = [...behindText, ...text, ...Object.keys(behindWhiteText), 'line', 'red', 'night', 'paper', 'deep', 'haze'];
+const behindWhiteText = { pine: 9.5, plum: 9.5, slate: 9.5, night: 9.5, deep: 9.5, roof: 4.6 };
+const names = [...behindText, ...text, ...Object.keys(behindWhiteText), 'line', 'red', 'paper', 'haze'];
 
-const channels = hex => hex.slice(1).match(/../g).map(v => parseInt(v, 16));
+export const channels = hex => hex.slice(1).match(/../g).map(v => parseInt(v, 16));
 // A look can push a bright colour past 255, so keep every channel in range.
-const toHex = rgb => `#${rgb.map(v => Math.min(255, Math.max(0, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
+export const toHex = rgb => `#${rgb.map(v => Math.min(255, Math.max(0, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
 const darker = hex => toHex(channels(hex).map(v => v * 0.97));
+const lighter = hex => toHex(channels(hex).map(v => v + (255 - v) * 0.05));
 const brightness = hex => {
   const [r, g, b] = channels(hex).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -26,6 +27,12 @@ const contrast = (a, b) => {
   return (high + 0.05) / (low + 0.05);
 };
 
+// A visitor can change a look's colour pairs in the LUT card, which makes a look of their own.
+export const ownName = 'Your own';
+let ownPairs;
+export const lookNames = () => [...Object.keys(grades), ...(ownPairs ? [ownName] : [])];
+export const pairsOf = name => (name === ownName ? ownPairs : grades[name]);
+
 const palettes = new Map();
 // The page's colours under a look. An empty name gives the ones in v2.css.
 export function palette(name) {
@@ -34,13 +41,15 @@ export function palette(name) {
     palettes.set('', Object.fromEntries(names.map(key => [key, css.getPropertyValue(`--${key}`).trim()])));
   }
   if (!palettes.has(name)) {
-    const lut = buildLut(grades[name]);
+    const lut = buildLut(pairsOf(name));
     const colours = Object.fromEntries(Object.entries(palettes.get('')).map(([key, hex]) => {
       const out = [];
       applyLut(channels(hex), out, lut);
       return [key, toHex(out.slice(0, 3))];
     }));
-    // A look can bring text and its background too close together. Darken one until the text is easy to read.
+    // A look can bring text and its background too close together. Lighten what dark text sits on if it has gone dark,
+    // then darken one of the two until the text is easy to read.
+    for (const key of behindText) while (brightness(colours[key]) < 0.3) colours[key] = lighter(colours[key]);
     for (const key in behindWhiteText) while (contrast('#ffffff', colours[key]) < behindWhiteText[key]) colours[key] = darker(colours[key]);
     for (const key of text) while (behindText.some(on => contrast(colours[key], colours[on]) < 4.6)) colours[key] = darker(colours[key]);
     palettes.set(name, colours);
@@ -51,6 +60,11 @@ export function palette(name) {
 // The photos that change too, and where each one is shown.
 const photos = { 'asad-mountains.webp': '.hero-photo', 'asad-light.webp': '.about-stage' };
 const graded = new Map();
+export function setOwnLook(pairs) {
+  ownPairs = pairs;
+  palettes.delete(ownName);
+  Object.keys(photos).forEach(file => graded.delete(`${ownName} ${file}`));
+}
 let worker, asked = 0;
 function gradedPhoto(name, file) {
   const key = `${name} ${file}`;
@@ -64,7 +78,7 @@ function gradedPhoto(name, file) {
         done(data.blob && URL.createObjectURL(data.blob));
       };
       worker.addEventListener('message', onMessage);
-      worker.postMessage({ id, name, url: new URL(media(file), location.href).href });
+      worker.postMessage({ id, pairs: pairsOf(name), url: new URL(media(file), location.href).href });
     }).catch(() => {})); // without workers, the page keeps its original photos
   }
   return graded.get(key);
@@ -119,5 +133,5 @@ export async function wearLook(name, button) {
   if (mine !== turn) return;
   show({ name, colours, photos: rest });
   // Get the other looks ready in the background, so swapping to one is immediate.
-  for (const other of Object.keys(grades)) await gradedPhotos(other, Object.keys(photos));
+  for (const other of lookNames()) await gradedPhotos(other, Object.keys(photos));
 }

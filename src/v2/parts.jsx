@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Icon from './Icon.jsx';
-import { applyLut, buildLut, grades } from './lut.js';
-import { useLook, wearLook } from './look.js';
 import { certificates, email, jobs, media, projects, skills } from './content.js';
 
 export function External({ href, children }) {
@@ -46,83 +43,6 @@ export function DemoVideo() {
   );
 }
 
-const CROP = { x: 0, y: 430, w: 722, h: 406 }; // a landscape slice: snow peaks, village and meadow
-
-export function Compare() {
-  const [grade, setGrade] = useState(Object.keys(grades)[0]);
-  const worn = useLook()?.name; // the look the whole page wears, if any
-  useEffect(() => { if (worn) setGrade(worn); }, [worn]);
-  const ref = useRef(null);
-  const before = useRef(null);
-  const after = useRef(null);
-  const pixels = useRef(null);
-  const [ready, setReady] = useState(false);
-  const sweep = useRef(null);
-  const line = useRef(null);
-  const range = useRef(null);
-  // Moves the divider without a React render, so scrolling stays smooth.
-  const show = split => {
-    before.current.style.clipPath = `inset(0 ${100 - split}% 0 0)`;
-    line.current.style.left = `${split}%`;
-    range.current.value = split;
-    range.current.setAttribute('aria-valuetext', `${split}% before, ${100 - split}% after`);
-  };
-  // Scrolling sweeps the divider to the middle, until the visitor takes hold of it.
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const update = self => show(Math.round(96 - 46 * self.progress));
-    sweep.current = ScrollTrigger.create({ trigger: ref.current, start: 'top 85%', end: 'center 45%', onUpdate: update, onRefresh: update });
-    return () => sweep.current.kill();
-  }, []);
-  // Load the photo once, and draw the untouched version.
-  useEffect(() => {
-    const image = new Image();
-    const near = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      near.disconnect();
-      image.src = media('lut-valley.webp');
-      image.decode().then(() => {
-      const ctx = before.current.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(image, CROP.x, CROP.y, CROP.w, CROP.h, 0, 0, CROP.w, CROP.h);
-      pixels.current = ctx.getImageData(0, 0, CROP.w, CROP.h);
-      setReady(true);
-      }).catch(() => {});
-    }, { rootMargin: '1200px 0px' });
-    near.observe(ref.current);
-    return () => near.disconnect();
-  }, []);
-  // Build the lookup table for the chosen grade and apply it.
-  useEffect(() => {
-    if (!ready) return;
-    const out = new ImageData(CROP.w, CROP.h);
-    applyLut(pixels.current.data, out.data, buildLut(grades[grade]));
-    after.current.getContext('2d').putImageData(out, 0, 0);
-  }, [grade, ready]);
-  return (
-    <div className="lut-demo">
-      <div className="compare" ref={ref}>
-        <canvas ref={after} width={CROP.w} height={CROP.h} role="img" aria-label={`Valley photo with the ${grade} lookup table applied`} />
-        <canvas ref={before} width={CROP.w} height={CROP.h} aria-hidden="true" style={{ clipPath: 'inset(0 50% 0 0)' }} />
-        <span className="compare-line" ref={line} style={{ left: '50%' }} aria-hidden="true" />
-        <span className="compare-tag" aria-hidden="true">Before</span>
-        <span className="compare-tag compare-tag-end" aria-hidden="true">After</span>
-        <input
-          ref={range} type="range" min="0" max="100" defaultValue="50" onPointerDown={() => sweep.current?.kill()}
-          onChange={e => { sweep.current?.kill(); show(+e.target.value); }}
-          aria-label="Compare before and after" aria-valuetext="50% before, 50% after"
-        />
-      </div>
-      <div className="grade-picker" role="group" aria-label="Colour grade">
-        {Object.keys(grades).map(name => (
-          <button key={name} type="button" aria-pressed={grade === name} onClick={event => { setGrade(name); if (worn) wearLook(name, event.currentTarget); }}>{name}</button>
-        ))}
-        <button type="button" className="grade-page" onClick={event => wearLook(worn ? '' : grade, event.currentTarget)}>
-          {worn ? 'Original colours' : 'Colour this whole page'}
-        </button>
-      </div>
-    </div>
-  );
-}
 const workFor = id => {
   const job = jobs.find(j => j.id === id);
   return job ? { title: job.company.split(',')[0], text: job.role, url: '#experience' } : projects[id];

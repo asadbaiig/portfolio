@@ -9,7 +9,7 @@ export const linkedin = 'https://www.linkedin.com/in/asad-baig1744/';
 export const about = [
   'I got into AI by exploring it: building small things just to see what they could do.',
   'Now I turn messy real-world data, like weather stations and satellite images, into something people can use.',
-  'Away from the screen I’m hiking, travelling and taking photos. The pictures on this site come from those trips.',
+  'Away from the screen I’m hiking, travelling and taking photos. The pictures of me on this site come from those trips.',
   'Next, I’m looking for AI engineering roles where I can keep exploring.',
 ];
 export const facts = ['Islamabad, Pakistan', 'BS Software Engineering, Air University ’26', 'Open to AI engineering roles'];
@@ -29,8 +29,9 @@ export const projects = {
   },
   lut: {
     title: '3D LUT generator',
-    text: 'Builds colour lookup tables with inverse distance weighting and applies them to images in real time. A small version runs here, and it can recolour this whole page.',
+    text: 'Tell it what a few colours should become, and it works out all the others with inverse distance weighting. Press a dot under the photo to change a colour, recolour this whole page, or save the look as a .cube file for a video editor.',
     tech: 'Python, OpenCV, NumPy',
+    credit: 'Photo of Shangrila Resort, Skardu, by Muzammil Ahsan',
     url: `${github}/IDW-Based-3D-LUT-Generator-Visualization-and-Image-Application`,
   },
   weather: {

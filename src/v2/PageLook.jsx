@@ -1,6 +1,5 @@
 import Icon from './Icon.jsx';
-import { grades } from './lut.js';
-import { palette, useLook, wearLook } from './look.js';
+import { lookNames, palette, useLook, wearLook } from './look.js';
 
 const swatch = name => {
   const { sky, cream, slate } = palette(name);
@@ -13,7 +12,7 @@ export default function PageLook() {
   if (!look) return null;
   return (
     <div className="page-look" role="group" aria-label="Page colours">
-      {Object.keys(grades).map(name => (
+      {lookNames().map(name => (
         <button
           key={name} className="page-look-dot" type="button" style={swatch(name)} title={name} aria-label={name}
           aria-pressed={look.name === name} onClick={event => wearLook(name, event.currentTarget)}

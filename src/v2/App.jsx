@@ -4,11 +4,12 @@ import Contact from './Contact.jsx';
 import GooeyNav from './GooeyNav.jsx';
 import HeroPhoto from './HeroPhoto.jsx';
 import Icon from './Icon.jsx';
+import LutDemo from './LutDemo.jsx';
 import PageLook from './PageLook.jsx';
 import RagDemo from './RagDemo.jsx';
 import SalesChart from './SalesChart.jsx';
 import useScrollMotion from './scrollMotion.js';
-import { Certificates, Compare, DemoVideo, Experience, External, Skills } from './parts.jsx';
+import { Certificates, DemoVideo, Experience, External, Skills } from './parts.jsx';
 import { media, moreProjects, projects, resumeUrl } from './content.js';
 
 const links = [['Projects', '#projects'], ['Experience', '#experience'], ['Skills', '#skills'], ['About', '#about']];
@@ -66,6 +67,7 @@ function ProjectText({ project }) {
       <p>{project.text}</p>
       <p className="tech">{project.tech}</p>
       <External href={project.url}>See the code</External>
+      {project.credit && <p className="credit">{project.credit}</p>}
     </div>
   );
 }
@@ -114,10 +116,10 @@ export default function App() {
               <SalesChart />
             </div>
           </article>
-          <article className="sheet sheet-cream">
+          <article className="sheet sheet-cream" id="lut">
             <div className="wrap sheet-row">
               <ProjectText project={projects.lut} />
-              <Compare />
+              <LutDemo />
             </div>
           </article>
           <article className="sheet sheet-dark sheet-slate">
