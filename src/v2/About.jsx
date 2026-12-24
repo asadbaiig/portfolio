@@ -1,48 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
-import Icon from './Icon.jsx';
+import DitherVeil from './DitherVeil.jsx';
 import { about, facts, media } from './content.js';
 
-const ALT = 'Asad drawn in points of light, looking up';
-
 export default function About() {
-  const canvasRef = useRef(null);
-  const portrait = useRef(null);
-  const [moving, setMoving] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [plain, setPlain] = useState(false); // no WebGL: show the photo itself, at a size it can carry
-  const movingRef = useRef(moving);
-
-  useEffect(() => {
-    let gone = false;
-    const near = new IntersectionObserver(entries => {
-      if (!entries.at(-1).isIntersecting) return;
-      near.disconnect();
-      const image = new Image();
-      image.src = media('asad-light.webp');
-      import('./portrait.js')
-        .then(({ default: createPortrait }) => createPortrait(canvasRef.current, image, !movingRef.current))
-        .then(made => { if (gone) made.destroy(); else { portrait.current = made; made.move(movingRef.current); } })
-        .catch(() => { if (!gone) setPlain(true); });
-    }, { rootMargin: '1200px' });
-    near.observe(canvasRef.current);
-    return () => { gone = true; near.disconnect(); portrait.current?.destroy(); portrait.current = null; };
-  }, []);
-
-  const toggle = () => {
-    movingRef.current = !moving;
-    setMoving(!moving);
-    portrait.current?.move(!moving);
-  };
   return (
     <section className="about-section later" id="about">
-      <div className="about-stage">
-        {plain
-          ? <img className="about-plain" src={media('asad-light.webp')} width="900" height="1600" alt="Asad looking up into sunlight" />
-          : <canvas ref={canvasRef} role="img" aria-label={ALT} />}
-        {!plain && (
-          <button type="button" className="icon-button" onClick={toggle} aria-label={moving ? 'Stop the portrait moving' : 'Let the portrait move'}>
-            <Icon name={moving ? 'pause' : 'play'} />
-          </button>
-        )}
+      <div className="about-stage" role="img" aria-label="Portrait of Asad looking up into sunlight, drawn in dither dots. Move the pointer over it to reveal the photo.">
+        <DitherVeil
+          className="about-veil"
+          src={media('asad-light.webp')}
+          fit="contain"
+          pattern="floyd"
+          pixelSize={2}
+          inkColor="#0d1410"
+          paperColor="#f4f1ea"
+          revealRadius={180}
+          softness={0.6}
+          linger={1.2}
+          wander
+        />
       </div>
       <div className="wrap about-text">
         <h2>About me</h2>

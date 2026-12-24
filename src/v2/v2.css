@@ -62,9 +62,7 @@ p{text-wrap:pretty}
 .hero-text p{max-width:min(30em,calc(50vw - 130px));margin:24px 0 32px;font-size:19px;line-height:1.5;color:var(--muted)}
 .hero-text .actions{margin-top:auto}
 .hero-photo{position:absolute;inset:0 0 0 var(--edge);overflow:hidden;background:#5f86b3}
-.hero-photo img,.hero-photo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.hero-photo[data-state=waiting] img,.hero-photo[data-state=live] img{opacity:0}
-.hero-photo[data-state=still] canvas{display:none}
+.hero-photo img,.hero-photo .hero-distortion{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .hello-over{position:absolute;inset:0;padding-top:88px;clip-path:inset(0 0 0 var(--edge));color:#fff;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
@@ -183,8 +181,6 @@ p{text-wrap:pretty}
 .about-section :focus-visible{outline-color:#fff}
 .about-stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .about-stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.about-stage .icon-button{position:absolute;right:24px;bottom:24px;z-index:2;border-color:transparent}
-.about-plain{position:absolute;right:8%;top:50%;width:min(420px,40vw);height:auto;translate:0 -46%;border-radius:var(--radius)}
 .about-text{position:relative;margin-top:-100svh;padding:22svh 0 24svh;pointer-events:none}
 .about-text h2{margin-bottom:16svh}
 .about-line{max-width:min(50%,640px);font-size:clamp(32px,4vw,62px);line-height:1.06;letter-spacing:-.035em;font-weight:600;text-wrap:balance}
@@ -202,22 +198,14 @@ p{text-wrap:pretty}
 .cert-preview{position:relative;aspect-ratio:900/697;margin:24px}
 .cert-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;background:#fff;box-shadow:0 0 0 1px var(--line),0 18px 40px -22px #10241d99;transform:translateY(calc(var(--depth)*-5px)) rotate(calc(var(--lean)*min(var(--depth),1))) scale(calc(1 - var(--depth)*.012));transition:transform 420ms var(--ease-out)}
 
-/* Contact: a valley lit for the hour in Islamabad */
+/* Contact */
 .contact{--text:var(--ink);position:relative;display:flex;flex-direction:column;min-height:max(100svh - 72px,780px);background:linear-gradient(#bddaf5,#dcebf6 75%);color:var(--text);overflow:clip;transition:color 400ms ease}
 .contact[data-sky=dark]{--text:#fff}
 .contact[data-sky=dark] :focus-visible,.contact-ground :focus-visible{outline-color:#fff}
-.valley,.contact>.ridges{position:absolute;inset:0;width:100%;height:100%}
-.contact>.ridges{inset:auto 0 0;height:520px}
-.ridge{position:absolute;inset:0;width:100%;height:100%}
-.ridge-far{fill:#9db9cf}.ridge-mid{fill:#5f8784}.ridge-low{fill:#2c594b}.ridge-near{fill:var(--pine)}
-.valley{opacity:0;transition:opacity 500ms ease}
-.valley[data-ready]{opacity:1}
-.sun{position:absolute;left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;cursor:grab;touch-action:none}
-.sun:active{cursor:grabbing}
 .contact-top{position:relative;padding-top:72px;pointer-events:none}
 .contact-top a,.contact-top button{pointer-events:auto}
 .contact-top h2{font-size:clamp(30px,3.3vw,48px);line-height:1.06;max-width:15em}
-.contact-ground{position:relative;margin-top:auto;padding-top:260px;padding-bottom:20px;color:#fff;background:linear-gradient(#0a1e1700 34%,#0a1e17c7 72%,#0a1e17f2);pointer-events:none}
+.contact-ground{position:relative;margin-top:auto;padding-top:260px;padding-bottom:20px;color:#fff;background:linear-gradient(#0e0f1100 34%,#0e0f11c7 72%,#0e0f11f2);pointer-events:none}
 .contact-ground a,.contact-ground button,.contact-ground input,.contact-signature{pointer-events:auto}
 .contact-close{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
 .sky-control{max-width:470px;flex:1}
@@ -260,8 +248,6 @@ p{text-wrap:pretty}
 /* About on narrow screens: the portrait holds the top half and the words pass below it. */
 @media(max-width:900px){
   .about-stage{top:64px;z-index:1;height:min(54svh,112vw);background:linear-gradient(var(--dark) 88%,#0d141000)}
-  .about-stage .icon-button{right:20px;bottom:40px}
-  .about-plain{right:50%;top:20px;height:90%;width:auto;translate:50% 0}
   .about-text{margin-top:0;padding:24px 0 12svh}
   .about-text h2{margin-bottom:9svh}
   .about-line{max-width:13em;font-size:clamp(30px,8vw,56px)}
@@ -343,7 +329,7 @@ p{text-wrap:pretty}
 
 /* Scroll performance: the elements GSAP scrubs on scroll get their own GPU layers, so they move without repainting. */
 @media (prefers-reduced-motion: no-preference){
-  .hello,.hero-photo>img,.hero-photo>canvas{will-change:transform}
+  .hello,.hero-photo>img,.hero-photo>.hero-distortion{will-change:transform}
 }
 .about-stage{contain:paint}
 .sheet-rose{background:#c4818f;color:#160b0e}
@@ -377,3 +363,23 @@ p{text-wrap:pretty}
 .sales-note{margin-top:14px;color:#dbe7e1;font-size:15px;line-height:1.5}
 .sales-note b{color:#fff;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.sales-past{stroke-dashoffset:0}.sales-band,.sales-ahead{opacity:1}}
+
+.contact[data-sky=dark] .button-ghost{color:#fff;border-color:#ffffff66}
+
+/* About: DitherVeil portrait */
+.about-veil{position:absolute!important;top:0;right:0;width:55%!important;height:100%!important}
+@media (max-width:900px){.about-veil{width:100%!important}}
+
+/* Contact: Lightfall background */
+.contact{background:#0e0f11}
+.contact-lightfall{position:absolute!important;inset:0}
+
+/* Header: GooeyNav on wide screens, plain links in the mobile menu */
+.header nav>a.nav-plain{display:none}
+@media(max-width:760px){
+  .header nav .nav-gooey{display:none}
+  .header nav>a.nav-plain{display:block}
+}
+.header #nav .nav-gooey{flex:none;display:inline-flex;align-items:initial;flex-direction:row;gap:0;margin:0;padding:var(--gn-pad);position:relative;inset:auto;background:var(--gn-frame);box-shadow:var(--gn-frame-shadow);font-size:15px;font-weight:500}
+@media(max-width:760px){.header #nav .nav-gooey{display:none}}
+.gooey-nav .gooey-nav__canvas{max-width:none}

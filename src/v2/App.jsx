@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import About from './About.jsx';
 import Contact from './Contact.jsx';
+import GooeyNav from './GooeyNav.jsx';
 import HeroPhoto from './HeroPhoto.jsx';
 import Icon from './Icon.jsx';
 import SalesChart from './SalesChart.jsx';
@@ -9,10 +10,28 @@ import { Certificates, Compare, DemoVideo, Experience, External, Skills } from '
 import { media, moreProjects, projects, resumeUrl } from './content.js';
 
 const links = [['Projects', '#projects'], ['Experience', '#experience'], ['Skills', '#skills'], ['About', '#about']];
+const gooeyItems = links.map(([label, href]) => ({ label, href }));
+
+// Which section is on screen, so the nav pill can follow the scroll.
+function useActiveSection() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const sections = links.map(([, href]) => document.querySelector(href)).filter(Boolean);
+    const watch = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(sections.indexOf(entry.target));
+      }
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(section => watch.observe(section));
+    return () => watch.disconnect();
+  }, []);
+  return [active, setActive];
+}
 
 function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useActiveSection();
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 24);
     const onKey = event => { if (event.key === 'Escape') setOpen(false); };
@@ -27,7 +46,8 @@ function Header() {
         <a className="brand" href="#home">Asad Baig</a>
         <button type="button" className="menu-button" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
         <nav id="nav" aria-label="Main" data-open={open || undefined} onClick={event => { if (event.target.closest('a')) setOpen(false); }}>
-          {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          <GooeyNav className="nav-gooey" items={gooeyItems} activeIndex={active} onChange={setActive} theme="dark" size="md" particleCount={15} spread={56} animationTime={600} timeVariance={300} gooeyness={0.5} wobble={0.5} />
+          {links.map(([label, href]) => <a key={href} className="nav-plain" href={href}>{label}</a>)}
           <a className="button button-small" href="#contact">Contact me</a>
         </nav>
       </div>
